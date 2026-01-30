@@ -6,9 +6,18 @@ import os
 
 app = Flask(__name__)
 
+# Vercel Configuration
+# Vercel file system is read-only except for /tmp.
+if os.environ.get('VERCEL'):
+    BASE_DIR = '/tmp'
+else:
+    BASE_DIR = '.'
+
+DB_PATH = os.path.join(BASE_DIR, 'database.db')
+
 # Create Database
 def init_db():
-    conn = sqlite3.connect('database.db')
+    conn = sqlite3.connect(DB_PATH)
     conn.execute('''
         CREATE TABLE IF NOT EXISTS contacts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,7 +48,7 @@ def contact():
         msg = request.form.get('message')
 
         if name and email and msg:
-            conn = sqlite3.connect('database.db')
+            conn = sqlite3.connect(DB_PATH)
             cursor = conn.cursor()
             cursor.execute("INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)",
                          (name, email, msg))
@@ -47,7 +56,7 @@ def contact():
             conn.close()
             
             # Save to CSV file
-            csv_file = 'user_submissions.csv'
+            csv_file = os.path.join(BASE_DIR, 'user_submissions.csv')
             file_exists = os.path.isfile(csv_file)
             
             with open(csv_file, 'a', newline='', encoding='utf-8') as f:
@@ -67,14 +76,14 @@ def contact():
 
 def save_formatted_submissions():
     """Save submissions to a formatted text file"""
-    conn = sqlite3.connect('database.db')
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute("SELECT id, name, email, message, created_at FROM contacts ORDER BY id ASC")
     submissions = cursor.fetchall()
     conn.close()
     
-    with open('user_submissions.txt', 'w', encoding='utf-8') as f:
+    with open(os.path.join(BASE_DIR, 'user_submissions.txt'), 'w', encoding='utf-8') as f:
         f.write("=" * 100 + "\n")
         f.write(" " * 30 + "USER SUBMISSIONS REPORT\n")
         f.write("=" * 100 + "\n\n")
@@ -99,7 +108,7 @@ def submissions():
     if password != 'admin123':  # Change this password!
         return render_template('admin_login.html'), 401
     
-    conn = sqlite3.connect('database.db')
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute("SELECT id, name, email, message, created_at FROM contacts ORDER BY created_at DESC")
