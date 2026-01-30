@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="section">
+    <h2>Admin Access</h2>
+    
+    <form method="GET" action="/admin/submissions" style="max-width: 300px; margin: auto;">
+        <input type="password" name="pwd" placeholder="Enter Password" required>
+        <button type="submit">View Submissions</button>
+    </form>
+</section>
+
+{% endblock %}

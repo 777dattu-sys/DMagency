@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="section">
+    <h2>Contact Form Submissions</h2>
+    
+    {% if submissions %}
+    <div class="submissions-container">
+        <table class="submissions-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Message</th>
+                    <th>Submitted On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                <tr>
+                    <td>#{{ submission['id'] }}</td>
+                    <td>{{ submission['name'] }}</td>
+                    <td>{{ submission['email'] }}</td>
+                    <td class="message-cell">{{ submission['message'] }}</td>
+                    <td>{{ submission['created_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p style="text-align: center; margin-top: 20px; font-weight: bold;">Total Submissions: {{ submissions|length }}</p>
+    {% else %}
+    <p style="text-align: center; font-size: 18px; color: #666;">No submissions yet.</p>
+    {% endif %}
+</section>
+
+{% endblock %}
